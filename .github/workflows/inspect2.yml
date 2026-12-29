@@ -1,0 +1,17 @@
+name: inspect
+on: [push, workflow_dispatch]
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          curl -L -o src.zip "https://muse.ai/files/1488226891035824/3267036510158636/z42z5i4cjaf3ov4iyl3on5cx/EDF-Learning-FreeLingo.zip"
+          ls -lh src.zip; file src.zip
+          mkdir -p src && unzip -q src.zip -d src
+          echo ===TREE===; find src -maxdepth 3 | head -n 300
+          echo ===COMPOSE===; find src -maxdepth 3 -iname '*compose*' -exec echo {} \; -exec cat {} \;
+          echo ===DOCKERFILES===; find src -maxdepth 4 -iname 'Dockerfile*' -exec echo {} \; -exec cat {} \;
+          echo ===PKG===; find src -maxdepth 4 -name package.json -not -path '*/node_modules/*' -exec echo {} \; -exec cat {} \;
+          echo ===REQ===; find src -maxdepth 4 \( -name 'requirements*.txt' -o -name 'pyproject.toml' \) -exec echo {} \; -exec cat {} \;
+          echo ===ENVKEYS===; find src -maxdepth 4 -iname '.env*' -exec echo {} \; -exec sh -c 'cut -d= -f1 "$1"' _ {} \;
+          echo ===README===; find src -maxdepth 3 -iname 'README*' -exec echo {} \; -exec head -n 200 {} \;
