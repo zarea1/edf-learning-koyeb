@@ -1,0 +1,15 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t edf .
+      - run: |
+          docker run -d --name edf -p 7860:7860 edf
+          for i in $(seq 1 60); do code=$(curl -s -o /tmp/out.html -w '%{http_code}' http://localhost:7860/ || true); echo "try $i code $code"; if [ "$code" = 200 ]; then break; fi; sleep 5; done
+          head -c 2000 /tmp/out.html; echo
+          curl -s -o /dev/null -w 'api docs %{http_code}\n' http://localhost:7860/api/docs || true
+          docker logs edf | tail -n 100
+          test "$code" = 200
