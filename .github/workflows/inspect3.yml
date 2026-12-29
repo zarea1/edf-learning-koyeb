@@ -1,0 +1,18 @@
+name: inspect3
+on: [push, workflow_dispatch]
+jobs:
+  i:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          curl -sL -o src.zip "https://muse.ai/files/1488226891035824/3267036510158636/z42z5i4cjaf3ov4iyl3on5cx/EDF-Learning-FreeLingo.zip"
+          unzip -q src.zip -d src; cd src/freelingo-src
+          echo ==LS==; ls -la; ls frontend backend
+          echo ==FEDOCKER==; cat frontend/Dockerfile* 2>/dev/null
+          echo ==BEDOCKER==; cat backend/Dockerfile* 2>/dev/null
+          echo ==COMPOSEFRONT==; sed -n '/^  frontend:/,/^  [a-z]/p' docker-compose.dev.yml | head -n 80
+          echo ==SERVICES==; grep -E '^  [a-z-]+:' docker-compose.dev.yml
+          echo ==NEXTPUBLIC==; grep -rhoE 'NEXT_PUBLIC_[A-Z_]+' frontend/src frontend/*.ts frontend/*.js 2>/dev/null | sort -u
+          echo ==APIURL==; grep -rnE 'localhost:8000|API_URL|apiUrl|NEXT_PUBLIC_API' frontend/src 2>/dev/null | head -n 40
+          echo ==FEPKG==; cat frontend/package.json
+          echo ==BEREQ==; ls backend; cat backend/requirements*.txt 2>/dev/null | head -n 60; grep -A30 dependencies backend/pyproject.toml 2>/dev/null | head -n 40
